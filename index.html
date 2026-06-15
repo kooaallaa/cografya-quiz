@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coğrafya Testi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3a;
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .container { width: 100%; max-width: 640px; }
+
+  .start-screen { text-align: center; }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: left;
+  }
+
+  .info-card .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .info-card .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-start {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-start:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-start:active { transform: translateY(0); }
+
+  .quiz-screen { display: none; }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    letter-spacing: 0.5px;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .q-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .q-text {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.07);
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(34,197,94,0.1);
+    color: var(--correct);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(239,68,68,0.1);
+    color: var(--wrong);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .option-btn.correct .option-dot { background: var(--correct); color: white; }
+  .option-btn.wrong .option-dot { background: var(--wrong); color: white; }
+
+  .feedback-text {
+    font-size: 13px;
+    text-align: center;
+    min-height: 20px;
+    color: var(--muted);
+    margin-top: 16px;
+    font-style: italic;
+  }
+
+  .btn-next {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-next:hover { opacity: 0.85; }
+
+  .result-screen { display: none; text-align: center; }
+
+  .result-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .result-label {
+    font-size: 14px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+  }
+
+  .result-msg { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .result-sub { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-val.green { color: var(--correct); }
+  .stat-val.red { color: var(--wrong); }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-restart {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-restart:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="start-screen" id="startScreen">
+    <div class="logo">COĞRAFİA</div>
+    <div class="subtitle">Türkiye Kalkınma Projeleri & Uluslararası Örgütler</div>
+    <div class="info-grid">
+      <div class="info-card"><div class="val">20</div><div class="lbl">Toplam Soru</div></div>
+      <div class="info-card"><div class="val">2</div><div class="lbl">Şık</div></div>
+      <div class="info-card"><div class="val">3</div><div class="lbl">Konu</div></div>
+      <div class="info-card"><div class="val">∞</div><div class="lbl">Tekrar Hakkı</div></div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Teste Başla</button>
+  </div>
+
+  <div class="quiz-screen" id="quizScreen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="meta">
+      <span id="metaQ">Soru 1 / 20</span>
+      <span id="metaScore">Puan: 0</span>
+    </div>
+    <div class="question-card">
+      <div class="q-label">Soru</div>
+      <div class="q-text" id="questionText"></div>
+    </div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback-text" id="feedbackText"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Sonraki Soru →</button>
+  </div>
+
+  <div class="result-screen" id="resultScreen">
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-label">Puan</div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-val green" id="statCorrect">0</div><div class="stat-lbl">Doğru</div></div>
+      <div class="stat-card"><div class="stat-val red" id="statWrong">0</div><div class="stat-lbl">Yanlış</div></div>
+    </div>
+    <button class="btn-restart" onclick="restartQuiz()">Tekrar Çöz</button>
+  </div>
+
+</div>
+
+<script>
+const questionPool = [
+  { question: "Aşağıdakilerden hangisi tarım, sulama ve sosyo-ekonomik odaklı bir kalkınma projesidir?", options: ["GAP", "ZBK"], correct: 0, explanation: "GAP (Güneydoğu Anadolu Projesi) tarım ve sulama ağırlıklı bir sosyo-ekonomik kalkınma projesidir." },
+  { question: "Hangisi tarım, sulama ve sosyo-ekonomik odaklı bir bölgesel kalkınma projesidir?", options: ["ZBK", "KOP"], correct: 1, explanation: "KOP (Konya Ovası Projesi) sulama ve tarımsal kalkınma odaklıdır." },
+  { question: "Tarım ve sulama ağırlıklı bölgesel proje hangisidir?", options: ["DAP", "ZBK"], correct: 0, explanation: "DAP (Doğu Anadolu Projesi) sosyo-ekonomik ve sulama odaklıdır." },
+  { question: "Sulama ve sosyo-ekonomik gelişimi hedefleyen proje aşağıdakilerden hangisidir?", options: ["ZBK", "DOKAP"], correct: 1, explanation: "DOKAP (Doğu Karadeniz Projesi) tarım ve sosyo-ekonomik kalkınma odaklıdır." },
+  { question: "YHGP hangi amaçla kurulmuş bir projedir?", options: ["Tarım, sulama ve sosyo-ekonomik kalkınma", "Maden ve sanayi odaklı kalkınma"], correct: 0, explanation: "YHGP (Yeşilırmak Havzası Gelişim Projesi) sulama ve sosyo-ekonomik kalkınmayı hedefler." },
+  { question: "GAP hangi odak alanlarıyla öne çıkan bir projedir?", options: ["Maden ve sanayi", "Tarım, sulama ve sosyo-ekonomik kalkınma"], correct: 1, explanation: "GAP özellikle Fırat ve Dicle havzasında sulama ve tarımsal kalkınmayı amaçlar." },
+  { question: "KOP hangi alanlarda kalkınmayı hedefler?", options: ["Tarım, sulama ve sosyo-ekonomik gelişim", "Maden işletmeciliği ve ağır sanayi"], correct: 0, explanation: "KOP, Konya Ovası'nın sulanması ve tarımsal verimliliğin artırılmasını hedefler." },
+  { question: "DOKAP'ın temel amacı nedir?", options: ["Maden ve sanayi gelişimi", "Tarım, sulama ve sosyo-ekonomik kalkınma"], correct: 1, explanation: "DOKAP, Doğu Karadeniz bölgesinin tarım ve sosyo-ekonomik açıdan kalkınmasını hedefler." },
+  { question: "Aşağıdakilerden hangisi maden ve sanayi odaklı bir kalkınma projesidir?", options: ["GAP", "ZBK"], correct: 1, explanation: "ZBK (Zonguldak-Bartın-Karabük) projesi maden ve sanayi ağırlıklıdır." },
+  { question: "Maden işletmeciliği ve sanayi kalkınmasını hedefleyen proje hangisidir?", options: ["ZBK", "KOP"], correct: 0, explanation: "ZBK projesi, bölgedeki maden ve sanayi sektörlerini geliştirmeyi amaçlar." },
+  { question: "ZBK hangi sektörleri ön planda tutan bir bölgesel kalkınma projesidir?", options: ["Tarım ve sulama", "Maden ve sanayi"], correct: 1, explanation: "ZBK; Zonguldak kömür havzası başta olmak üzere maden ve sanayi odaklıdır." },
+  { question: "Aşağıdakilerden hangisi ZBK ile aynı odak alanını paylaşır?", options: ["Tarım ve sulama kalkınması", "Maden ve sanayi kalkınması"], correct: 1, explanation: "ZBK maden ve sanayi alanında kalkınmayı hedefler." },
+  { question: "Aşağıdakilerden hangisi uluslararası bir ekonomik örgüttür?", options: ["OECD", "GAP"], correct: 0, explanation: "OECD (Ekonomik İşbirliği ve Kalkınma Örgütü) uluslararası bir ekonomik örgüttür." },
+  { question: "Hangisi uluslararası ekonomik bir örgüttür?", options: ["DAP", "OPEC"], correct: 1, explanation: "OPEC (Petrol İhraç Eden Ülkeler Örgütü) uluslararası bir ekonomik örgüttür." },
+  { question: "OECD ne tür bir kuruluştur?", options: ["Uluslararası ekonomik örgüt", "Bölgesel kalkınma projesi"], correct: 0, explanation: "OECD ekonomik işbirliği ve kalkınmayı hedefleyen uluslararası bir örgüttür." },
+  { question: "OPEC hangi kategoride yer alır?", options: ["Bölgesel sulama projesi", "Uluslararası ekonomik örgüt"], correct: 1, explanation: "OPEC, petrol ihraç eden ülkelerin oluşturduğu uluslararası bir ekonomik örgüttür." },
+  { question: "Aşağıdakilerden hangisi uluslararası ekonomik bir örgüt değildir?", options: ["OECD", "ZBK"], correct: 1, explanation: "ZBK bir Türkiye bölgesel kalkınma projesidir; OECD ise uluslararası bir ekonomik örgüttür." },
+  { question: "Petrol ihraç eden ülkelerin kurduğu uluslararası ekonomik örgüt hangisidir?", options: ["OPEC", "KOP"], correct: 0, explanation: "OPEC, petrol ihraç eden ülkelerin uluslararası ekonomik örgütüdür." },
+  { question: "Ekonomik işbirliği ve kalkınmayı amaçlayan uluslararası örgüt hangisidir?", options: ["YHGP", "OECD"], correct: 1, explanation: "OECD, 38 üye ülkeyi kapsayan uluslararası bir ekonomik işbirliği örgütüdür." },
+  { question: "GAP ve OECD'den hangisi uluslararası bir ekonomik örgüttür?", options: ["GAP", "OECD"], correct: 1, explanation: "GAP bir Türkiye iç kalkınma projesidir; OECD ise uluslararası bir ekonomik örgüttür." }
+];
+
+let questions = [], current = 0, score = 0, answered = false;
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startQuiz() {
+  questions = shuffle(questionPool).slice(0, 20);
+  current = 0; score = 0;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('progressBar').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('metaQ').textContent = `Soru ${current + 1} / ${questions.length}`;
+  document.getElementById('metaScore').textContent = `Puan: ${score}`;
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('feedbackText').textContent = '';
+  document.getElementById('btnNext').style.display = 'none';
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-dot">${['A','B'][i]}</span> ${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(selectedIdx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === selectedIdx) btn.classList.add('wrong');
+  });
+  if (selectedIdx === q.correct) score++;
+  document.getElementById('feedbackText').textContent = (selectedIdx === q.correct ? '✓ ' : '✗ ') + q.explanation;
+  const btnNext = document.getElementById('btnNext');
+  btnNext.style.display = 'block';
+  btnNext.textContent = current + 1 < questions.length ? 'Sonraki Soru →' : 'Sonuçları Gör';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) showQuestion();
+  else showResult();
+}
+
+function showResult() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('resultScore').textContent = pct + '%';
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = questions.length - score;
+  const msgs = pct >= 90 ? ["Mükemmel!", "Coğrafya bilgin çok güçlü."] : pct >= 70 ? ["Çok İyi!", "Küçük eksiklerini kapatırsan mükemmel olacak."] : pct >= 50 ? ["Orta Düzey", "Biraz daha çalışmayla üst seviyelere çıkabilirsin."] : ["Daha Çok Çalış", "Konuları tekrar gözden geçirmeni öneriyoruz."];
+  document.getElementById('resultMsg').textContent = msgs[0];
+  document.getElementById('resultSub').textContent = msgs[1];
+}
+
+function restartQuiz() {
+  document.getElementById('resultScreen').style.display = 'none';
+  startQuiz();
+}
+</script>
+</body>
+</html>
